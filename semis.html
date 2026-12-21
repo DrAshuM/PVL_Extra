@@ -137,14 +137,23 @@
 
     <!-- Key Players Comparison Container -->
     <section id="keyPlayersSection" class="mt-8 bg-bgCard border border-slate-800/80 rounded-2xl p-4 sm:p-5 shadow-lg">
-      <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 pb-3 mb-4 border-b border-slate-800/70">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 mb-4 border-b border-slate-800/70">
         <div>
           <h2 class="text-sm sm:text-base font-bold text-white">Key Players — Head-to-Head</h2>
-          <p class="text-[11px] text-slate-500">Top performers comparison (paste player stats anytime to populate exact numbers)</p>
+          <p class="text-[11px] text-slate-500">Outside Hitters &amp; Opposites (excluding Eff% and Load%)</p>
         </div>
-        <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-cyan-500/10 text-accentCyan border border-cyan-500/20">
-          Matchup Spotlight
-        </span>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Role Filter -->
+          <div class="inline-flex rounded-xl bg-slate-900/90 border border-slate-800 p-0.5">
+            <button type="button" onclick="setPlayerRole('OH')" data-role="OH" class="player-role-pill px-3 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/20 text-accentCyan">OH</button>
+            <button type="button" onclick="setPlayerRole('Opp')" data-role="Opp" class="player-role-pill px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200">Opp</button>
+          </div>
+          <!-- Phase Filter -->
+          <div class="inline-flex rounded-xl bg-slate-900/90 border border-slate-800 p-0.5">
+            <button type="button" onclick="setPlayerPhase('rec')" data-phase="rec" class="player-phase-pill px-3 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/20 text-accentCyan">After Rec</button>
+            <button type="button" onclick="setPlayerPhase('trans')" data-phase="trans" class="player-phase-pill px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200">Transition</button>
+          </div>
+        </div>
       </div>
       <div id="keyPlayersContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <!-- Populated via JS -->
@@ -264,27 +273,96 @@
       sf2: { label: 'Semifinal 2', teamA: 'Ahmedabad Defenders', teamB: 'Kolkata Thunderbolts' },
     };
 
-    const KEY_PLAYERS = {
-      'Mumbai Meteors': [
-        { role: 'Outside Hitter / Scorer', name: 'Player 1', statLabel: 'Kills / Att Eff%', statValue: '—' },
-        { role: 'Middle Blocker', name: 'Player 2', statLabel: 'Blocks / Set', statValue: '—' },
-        { role: 'Libero / Reception', name: 'Player 3', statLabel: 'Pos% / Eff%', statValue: '—' },
-      ],
-      'Bengaluru Torpedoes': [
-        { role: 'Outside Hitter / Scorer', name: 'Player 1', statLabel: 'Kills / Att Eff%', statValue: '—' },
-        { role: 'Middle Blocker', name: 'Player 2', statLabel: 'Blocks / Set', statValue: '—' },
-        { role: 'Libero / Reception', name: 'Player 3', statLabel: 'Pos% / Eff%', statValue: '—' },
-      ],
-      'Ahmedabad Defenders': [
-        { role: 'Outside Hitter / Scorer', name: 'Player 1', statLabel: 'Kills / Att Eff%', statValue: '—' },
-        { role: 'Middle Blocker', name: 'Player 2', statLabel: 'Blocks / Set', statValue: '—' },
-        { role: 'Libero / Reception', name: 'Player 3', statLabel: 'Pos% / Eff%', statValue: '—' },
-      ],
-      'Kolkata Thunderbolts': [
-        { role: 'Outside Hitter / Scorer', name: 'Player 1', statLabel: 'Kills / Att Eff%', statValue: '—' },
-        { role: 'Middle Blocker', name: 'Player 2', statLabel: 'Blocks / Set', statValue: '—' },
-        { role: 'Libero / Reception', name: 'Player 3', statLabel: 'Pos% / Eff%', statValue: '—' },
-      ],
+    /**
+     * Key Players stats (OH & Opp) — strictly excluding Eff% and Load%.
+     * Kolkata Opp: Samuli only. Ahmedabad Opp: Muhammad Nihal Ck only.
+     */
+    const KEY_PLAYERS_DATA = {
+      'Bengaluru Torpedoes': {
+        OH: {
+          rec: [
+            { name: 'Tom Heptinstall', sets: 16, total: 17, kills: 8, killPct: 47.1, err: 5.9, blk: 0.0, ptsS: 0.50 },
+            { name: 'Joel Benjamin J', sets: 25, total: 62, kills: 28, killPct: 45.2, err: 8.1, blk: 11.3, ptsS: 1.12 },
+            { name: 'Sethu Tr', sets: 25, total: 24, kills: 10, killPct: 41.7, err: 12.5, blk: 16.7, ptsS: 0.40 },
+          ],
+          trans: [
+            { name: 'Joel Benjamin J', sets: 25, total: 76, kills: 31, killPct: 40.8, err: 5.3, blk: 9.2, ptsS: 1.24 },
+            { name: 'Tom Heptinstall', sets: 16, total: 21, kills: 8, killPct: 38.1, err: 4.8, blk: 9.5, ptsS: 0.50 },
+            { name: 'Sethu Tr', sets: 25, total: 11, kills: 3, killPct: 27.3, err: 9.1, blk: 18.2, ptsS: 0.12 },
+          ],
+        },
+        Opp: {
+          rec: [
+            { name: 'Brandon Rattray', sets: 25, total: 74, kills: 41, killPct: 55.4, err: 6.8, blk: 9.5, ptsS: 1.64 },
+          ],
+          trans: [
+            { name: 'Brandon Rattray', sets: 25, total: 28, kills: 8, killPct: 28.6, err: 14.3, blk: 21.4, ptsS: 0.32 },
+          ],
+        },
+      },
+      'Mumbai Meteors': {
+        OH: {
+          rec: [
+            { name: 'Atvars Ozolins', sets: 27, total: 36, kills: 18, killPct: 50.0, err: 5.6, blk: 11.1, ptsS: 0.67 },
+            { name: 'Amit', sets: 31, total: 81, kills: 42, killPct: 51.9, err: 12.3, blk: 12.3, ptsS: 1.35 },
+          ],
+          trans: [
+            { name: 'Atvars Ozolins', sets: 27, total: 33, kills: 15, killPct: 45.5, err: 6.1, blk: 9.1, ptsS: 0.56 },
+            { name: 'Amit', sets: 31, total: 50, kills: 22, killPct: 44.0, err: 2.0, blk: 16.0, ptsS: 0.71 },
+          ],
+        },
+        Opp: {
+          rec: [
+            { name: 'Kristers Dardzans', sets: 31, total: 77, kills: 39, killPct: 50.6, err: 14.3, blk: 2.6, ptsS: 1.26 },
+          ],
+          trans: [
+            { name: 'Kristers Dardzans', sets: 31, total: 40, kills: 15, killPct: 37.5, err: 7.5, blk: 5.0, ptsS: 0.48 },
+          ],
+        },
+      },
+      'Ahmedabad Defenders': {
+        OH: {
+          rec: [
+            { name: 'Luvi Febrian Nugraha', sets: 28, total: 53, kills: 28, killPct: 52.8, err: 9.4, blk: 5.7, ptsS: 1.00 },
+            { name: 'Nandhagopal S', sets: 30, total: 72, kills: 33, killPct: 45.8, err: 9.7, blk: 13.9, ptsS: 1.10 },
+          ],
+          trans: [
+            { name: 'Nandhagopal S', sets: 30, total: 50, kills: 18, killPct: 36.0, err: 6.0, blk: 4.0, ptsS: 0.60 },
+            { name: 'Luvi Febrian Nugraha', sets: 28, total: 53, kills: 15, killPct: 28.3, err: 7.5, blk: 7.5, ptsS: 0.54 },
+          ],
+        },
+        Opp: {
+          rec: [
+            { name: 'Muhammad Nihal Ck', sets: 27, total: 61, kills: 31, killPct: 50.8, err: 4.9, blk: 16.4, ptsS: 1.15 },
+          ],
+          trans: [
+            { name: 'Muhammad Nihal Ck', sets: 27, total: 33, kills: 12, killPct: 36.4, err: 9.1, blk: 12.1, ptsS: 0.44 },
+          ],
+        },
+      },
+      'Kolkata Thunderbolts': {
+        OH: {
+          rec: [
+            { name: 'Pankaj Sharma', sets: 22, total: 39, kills: 19, killPct: 48.7, err: 7.7, blk: 5.1, ptsS: 0.86 },
+            { name: 'Lars Kristian Ekeland', sets: 18, total: 37, kills: 17, killPct: 45.9, err: 5.4, blk: 10.8, ptsS: 0.94 },
+            { name: 'Rahul K', sets: 12, total: 22, kills: 6, killPct: 27.3, err: 13.6, blk: 13.6, ptsS: 0.50 },
+          ],
+          trans: [
+            { name: 'Lars Kristian Ekeland', sets: 18, total: 36, kills: 18, killPct: 50.0, err: 2.8, blk: 5.6, ptsS: 1.00 },
+            { name: 'Sharan Kp', sets: 6, total: 10, kills: 5, killPct: 50.0, err: 0.0, blk: 10.0, ptsS: 0.83 },
+            { name: 'Pankaj Sharma', sets: 22, total: 31, kills: 9, killPct: 29.0, err: 3.2, blk: 0.0, ptsS: 0.41 },
+            { name: 'Rahul K', sets: 12, total: 20, kills: 5, killPct: 25.0, err: 10.0, blk: 15.0, ptsS: 0.42 },
+          ],
+        },
+        Opp: {
+          rec: [
+            { name: 'Samuli Ville Mikael Kaislasalo', sets: 22, total: 52, kills: 28, killPct: 53.8, err: 3.8, blk: 19.2, ptsS: 1.27 },
+          ],
+          trans: [
+            { name: 'Samuli Ville Mikael Kaislasalo', sets: 22, total: 35, kills: 16, killPct: 45.7, err: 5.7, blk: 20.0, ptsS: 0.73 },
+          ],
+        },
+      },
     };
 
     /**
@@ -386,11 +464,35 @@
 
     let activeMatchup = 'sf1';
     let activeCategory = 'all';
+    let activePlayerRole = 'OH';
+    let activePlayerPhase = 'rec';
 
     function selectMatchup(key) {
       activeMatchup = key;
       document.getElementById('tabSF1').classList.toggle('active', key === 'sf1');
       document.getElementById('tabSF2').classList.toggle('active', key === 'sf2');
+      render();
+    }
+
+    function setPlayerRole(role) {
+      activePlayerRole = role;
+      document.querySelectorAll('.player-role-pill').forEach((btn) => {
+        const isAct = btn.dataset.role === role;
+        btn.className = isAct
+          ? 'player-role-pill px-3 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/20 text-accentCyan'
+          : 'player-role-pill px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200';
+      });
+      render();
+    }
+
+    function setPlayerPhase(phase) {
+      activePlayerPhase = phase;
+      document.querySelectorAll('.player-phase-pill').forEach((btn) => {
+        const isAct = btn.dataset.phase === phase;
+        btn.className = isAct
+          ? 'player-phase-pill px-3 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/20 text-accentCyan'
+          : 'player-phase-pill px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200';
+      });
       render();
     }
 
@@ -558,29 +660,61 @@
 
       // Render Key Players Comparison
       const renderPlayerList = (team, isTeamA) => {
-        const players = KEY_PLAYERS[team] || [];
+        const players =
+          (KEY_PLAYERS_DATA[team] &&
+            KEY_PLAYERS_DATA[team][activePlayerRole] &&
+            KEY_PLAYERS_DATA[team][activePlayerRole][activePlayerPhase]) ||
+          [];
         const dotCls = isTeamA
           ? 'bg-accentCyan shadow-[0_0_8px_rgba(0,212,255,0.6)]'
           : 'bg-accentAmber shadow-[0_0_8px_rgba(245,158,11,0.6)]';
         const valCls = isTeamA ? 'text-accentCyan' : 'text-accentAmber';
+        const roleLabel = activePlayerRole === 'OH' ? 'Outside Hitters' : 'Opposite';
+        const phaseLabel = activePlayerPhase === 'rec' ? 'After Reception' : 'Transition';
+
         return `
           <div class="bg-slate-900/50 border border-slate-800/80 rounded-xl p-3.5">
-            <div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-800/70">
-              <span class="w-2.5 h-2.5 rounded-full ${dotCls}"></span>
-              <span class="text-xs sm:text-sm font-bold text-white">${team}</span>
+            <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-800/70">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${dotCls}"></span>
+                <span class="text-xs sm:text-sm font-bold text-white">${team}</span>
+              </div>
+              <span class="text-[10px] font-semibold text-slate-400">${roleLabel} • ${phaseLabel}</span>
             </div>
-            <div class="space-y-2.5">
+            <div class="space-y-3">
               ${players
                 .map(
                   (p) => `
-                <div class="flex items-center justify-between gap-2 text-xs">
-                  <div>
-                    <div class="font-semibold text-slate-200">${p.name}</div>
-                    <div class="text-[10px] text-slate-500">${p.role}</div>
+                <div class="bg-slate-950/60 border border-slate-800/70 rounded-lg p-3">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="font-bold text-slate-100 text-xs sm:text-sm">${p.name}</div>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold">${p.sets} sets</span>
                   </div>
-                  <div class="text-right tabular-nums">
-                    <div class="font-bold ${valCls}">${p.statValue}</div>
-                    <div class="text-[10px] text-slate-500">${p.statLabel}</div>
+                  <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center tabular-nums">
+                    <div>
+                      <div class="text-[9px] uppercase tracking-wider text-slate-500">Tot</div>
+                      <div class="text-xs font-bold text-slate-200">${p.total}</div>
+                    </div>
+                    <div>
+                      <div class="text-[9px] uppercase tracking-wider text-slate-500">Kills</div>
+                      <div class="text-xs font-bold text-slate-200">${p.kills}</div>
+                    </div>
+                    <div>
+                      <div class="text-[9px] uppercase tracking-wider text-slate-500">Kill%</div>
+                      <div class="text-xs font-extrabold ${valCls}">${p.killPct.toFixed(1)}%</div>
+                    </div>
+                    <div>
+                      <div class="text-[9px] uppercase tracking-wider text-slate-500">Err%</div>
+                      <div class="text-xs font-semibold text-slate-300">${p.err.toFixed(1)}%</div>
+                    </div>
+                    <div>
+                      <div class="text-[9px] uppercase tracking-wider text-slate-500">Blk%</div>
+                      <div class="text-xs font-semibold text-slate-300">${p.blk.toFixed(1)}%</div>
+                    </div>
+                    <div>
+                      <div class="text-[9px] uppercase tracking-wider text-slate-500">Pts/S</div>
+                      <div class="text-xs font-bold text-emerald-400">${p.ptsS.toFixed(2)}</div>
+                    </div>
                   </div>
                 </div>
               `
