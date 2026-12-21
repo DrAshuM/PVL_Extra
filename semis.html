@@ -150,7 +150,7 @@
           </div>
           <!-- Phase Filter -->
           <div class="inline-flex rounded-xl bg-slate-900/90 border border-slate-800 p-0.5">
-            <button type="button" onclick="setPlayerPhase('rec')" data-phase="rec" class="player-phase-pill px-3 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/20 text-accentCyan">After Rec</button>
+            <button type="button" onclick="setPlayerPhase('rec')" data-phase="rec" class="player-phase-pill px-3 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/20 text-accentCyan">Sideout</button>
             <button type="button" onclick="setPlayerPhase('trans')" data-phase="trans" class="player-phase-pill px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200">Transition</button>
           </div>
         </div>
@@ -399,7 +399,7 @@
       {
         id: 'att-rec',
         category: 'attack',
-        title: 'Attack — After Reception (Side-Out)',
+        title: 'Attack — Sideout',
         subtitle: 'First-ball attacking percentages and efficiency',
         metrics: [
           { label: 'Kill %', key: ['attRec', 'killPct'], unit: '%', lowerBetter: false },
@@ -670,7 +670,7 @@
           : 'bg-accentAmber shadow-[0_0_8px_rgba(245,158,11,0.6)]';
         const valCls = isTeamA ? 'text-accentCyan' : 'text-accentAmber';
         const roleLabel = activePlayerRole === 'OH' ? 'Outside Hitters' : 'Opposite';
-        const phaseLabel = activePlayerPhase === 'rec' ? 'After Reception' : 'Transition';
+        const phaseLabel = activePlayerPhase === 'rec' ? 'Sideout' : 'Transition';
 
         return `
           <div class="bg-slate-900/50 border border-slate-800/80 rounded-xl p-3.5">
