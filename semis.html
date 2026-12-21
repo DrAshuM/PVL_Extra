@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PVL Semifinals — Team Comparison</title>
+  <!-- Montserrat font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Montserrat', 'sans-serif'],
+          },
+          colors: {
+            bgBase: '#0B0F14',
+            bgCard: '#131922',
+            accentCyan: '#00D4FF',
+            accentBlue: '#3B82F6',
+            accentAmber: '#F59E0B',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0B0F14;
+      color: #F1F5F9;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .sf-tab {
+      transition: all 0.2s ease;
+    }
+    .sf-tab.active {
+      background: linear-gradient(135deg, #00D4FF, #3B82F6);
+      color: #0B0F14;
+      font-weight: 800;
+      box-shadow: 0 0 20px rgba(0, 212, 255, 0.28);
+      border-color: transparent;
+    }
+    .bar-fill {
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-accentCyan text-xs font-semibold tracking-wider uppercase mb-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-accentCyan animate-pulse"></span>
+          Prime Volleyball League • Semifinals
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          Head-to-Head <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#00D4FF] to-[#3B82F6]">Comparator</span>
+        </h1>
+        <p class="text-sm text-slate-400 mt-1">
+          Visual team comparison across Reception, Attack, Block, and Serve.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-slate-400">
+        <span>Built by <strong class="text-slate-200 font-semibold">Ashutosh Mishra</strong></span>
+        <span class="text-slate-600">•</span>
+        <a
+          href="https://www.instagram.com/volleyops"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-accentCyan hover:text-cyan-300 font-semibold transition"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          @volleyops
+        </a>
+      </div>
+    </header>
+
+    <!-- Semifinal Selector Tabs -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+      <button
+        id="tabSF1"
+        type="button"
+        onclick="selectMatchup('sf1')"
+        class="sf-tab active px-4 py-3.5 rounded-2xl border border-slate-800 bg-bgCard text-left flex items-center justify-between gap-3 cursor-pointer"
+      >
+        <div>
+          <div class="text-[10px] uppercase tracking-widest opacity-80 font-bold">Semifinal 1</div>
+          <div class="text-sm sm:text-base font-bold mt-0.5">Mumbai vs Bengaluru</div>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-lg bg-black/15 font-bold">SF1</span>
+      </button>
+
+      <button
+        id="tabSF2"
+        type="button"
+        onclick="selectMatchup('sf2')"
+        class="sf-tab px-4 py-3.5 rounded-2xl border border-slate-800 bg-bgCard text-slate-300 hover:border-slate-600 text-left flex items-center justify-between gap-3 cursor-pointer"
+      >
+        <div>
+          <div class="text-[10px] uppercase tracking-widest opacity-70 font-bold">Semifinal 2</div>
+          <div class="text-sm sm:text-base font-bold mt-0.5">Ahmedabad vs Kolkata</div>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold">SF2</span>
+      </button>
+    </div>
+
+    <!-- Team Legend Banner -->
+    <section id="matchupBanner" class="bg-bgCard border border-slate-800/80 rounded-2xl p-4 sm:p-5 mb-6">
+      <!-- Populated via JS -->
+    </section>
+
+    <!-- Category Filter Pills -->
+    <div class="flex flex-wrap items-center gap-2 mb-6" id="categoryFilters">
+      <button type="button" onclick="setCategory('all')" data-cat="all" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/15 text-accentCyan border border-cyan-500/30">All Stats</button>
+      <button type="button" onclick="setCategory('reception')" data-cat="reception" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-bgCard text-slate-400 border border-slate-800 hover:border-slate-600">Reception</button>
+      <button type="button" onclick="setCategory('attack')" data-cat="attack" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-bgCard text-slate-400 border border-slate-800 hover:border-slate-600">Attack</button>
+      <button type="button" onclick="setCategory('block')" data-cat="block" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-bgCard text-slate-400 border border-slate-800 hover:border-slate-600">Block</button>
+      <button type="button" onclick="setCategory('serve')" data-cat="serve" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-bgCard text-slate-400 border border-slate-800 hover:border-slate-600">Serve</button>
+    </div>
+
+    <!-- Comparison Sections Container -->
+    <main id="comparisonContainer" class="space-y-5">
+      <!-- Populated via JS -->
+    </main>
+
+    <!-- Key Players Comparison Container -->
+    <section id="keyPlayersSection" class="mt-8 bg-bgCard border border-slate-800/80 rounded-2xl p-4 sm:p-5 shadow-lg">
+      <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 pb-3 mb-4 border-b border-slate-800/70">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-white">Key Players — Head-to-Head</h2>
+          <p class="text-[11px] text-slate-500">Top performers comparison (paste player stats anytime to populate exact numbers)</p>
+        </div>
+        <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-cyan-500/10 text-accentCyan border border-cyan-500/20">
+          Matchup Spotlight
+        </span>
+      </div>
+      <div id="keyPlayersContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- Footer Attribution -->
+    <footer class="mt-10 pt-6 border-t border-slate-800/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <div>Built by <strong class="text-slate-200 font-semibold">Ashutosh Mishra</strong></div>
+      <a
+        href="https://www.instagram.com/volleyops"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-bgCard hover:bg-slate-800 border border-slate-800 hover:border-cyan-500/40 text-slate-200 font-semibold transition"
+      >
+        <svg class="w-4 h-4 text-accentCyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+        <span>@volleyops</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * Exact cumulative stats for the 4 semifinal teams from your pasted tables.
+     */
+    const TEAM_STATS = {
+      'Ahmedabad Defenders': {
+        short: 'AMD',
+        recFloat: { total: 87, pos: 78.2, err: 1.1, ovr: 2.3, eff: 74.7 },
+        recSpin:  { total: 212, pos: 45.3, err: 8.5, ovr: 9.9, eff: 26.9 },
+        attRec:   { total: 251, kills: 129, killPct: 51.4, err: 7.2, blk: 11.2, eff: 33.1 },
+        attTrans: { total: 187, kills: 64, killPct: 34.2, err: 8.0, blk: 7.0, eff: 19.3 },
+        block:    { sets: 30, blocks: 45, blkS: 1.50, touchS: 3.97 },
+        srvFloat: { total: 189, ace: 2.6, err: 8.5, ovr: 6.9, errAce: 3.20, bp: 35.4, qual: 26.9 },
+        srvSpin:  { total: 187, ace: 13.4, err: 26.2, ovr: 4.3, errAce: 1.96, bp: 39.0, qual: 32.6 },
+      },
+      'Kolkata Thunderbolts': {
+        short: 'KOL',
+        recFloat: { total: 135, pos: 66.7, err: 0.7, ovr: 4.4, eff: 61.5 },
+        recSpin:  { total: 135, pos: 55.6, err: 5.9, ovr: 6.7, eff: 43.0 },
+        attRec:   { total: 241, kills: 116, killPct: 48.1, err: 5.4, blk: 10.4, eff: 32.4 },
+        attTrans: { total: 171, kills: 72, killPct: 42.1, err: 5.8, blk: 9.4, eff: 26.9 },
+        block:    { sets: 26, blocks: 37, blkS: 1.42, touchS: 4.50 },
+        srvFloat: { total: 113, ace: 1.8, err: 1.8, ovr: 4.4, errAce: 1.00, bp: 31.9, qual: 27.9 },
+        srvSpin:  { total: 245, ace: 10.6, err: 20.8, ovr: 5.3, errAce: 1.96, bp: 41.2, qual: 31.6 },
+      },
+      'Mumbai Meteors': {
+        short: 'MUM',
+        recFloat: { total: 110, pos: 70.0, err: 1.8, ovr: 6.4, eff: 61.8 },
+        recSpin:  { total: 210, pos: 48.6, err: 9.0, ovr: 9.0, eff: 30.5 },
+        attRec:   { total: 263, kills: 130, killPct: 49.4, err: 10.6, blk: 8.4, eff: 30.4 },
+        attTrans: { total: 159, kills: 68, killPct: 42.8, err: 5.7, blk: 11.3, eff: 25.8 },
+        block:    { sets: 31, blocks: 47, blkS: 1.52, touchS: 4.26 },
+        srvFloat: { total: 60, ace: 5.0, err: 8.3, ovr: 0.0, errAce: 1.67, bp: 31.7, qual: 26.0 },
+        srvSpin:  { total: 333, ace: 6.6, err: 18.3, ovr: 6.9, errAce: 2.77, bp: 37.2, qual: 29.9 },
+      },
+      'Bengaluru Torpedoes': {
+        short: 'BEN',
+        recFloat: { total: 88, pos: 79.5, err: 0.0, ovr: 4.5, eff: 75.0 },
+        recSpin:  { total: 162, pos: 46.3, err: 11.1, ovr: 4.9, eff: 30.2 },
+        attRec:   { total: 218, kills: 111, killPct: 50.9, err: 7.3, blk: 9.2, eff: 34.4 },
+        attTrans: { total: 156, kills: 59, killPct: 37.8, err: 7.1, blk: 11.5, eff: 19.2 },
+        block:    { sets: 25, blocks: 44, blkS: 1.76, touchS: 4.56 },
+        srvFloat: { total: 110, ace: 0.9, err: 11.8, ovr: 2.7, errAce: 13.00, bp: 39.1, qual: 21.7 },
+        srvSpin:  { total: 216, ace: 7.4, err: 24.5, ovr: 4.6, errAce: 3.31, bp: 36.6, qual: 28.3 },
+      },
+    };
+
+    /**
+     * Exact league rankings (out of 10 teams) for each metric, derived from the full 10-team tables.
+     */
+    const LEAGUE_RANKS = {
+      'Ahmedabad Defenders': {
+        recFloat: { total: 10, pos: 2, err: 4, ovr: 2, eff: 2 },
+        recSpin:  { total: 1, pos: 6, err: 4, ovr: 9, eff: 6 },
+        attRec:   { total: 5, kills: 4, killPct: 3, err: 3, blk: 8, eff: 4 },
+        attTrans: { total: 1, kills: 6, killPct: 9, err: 7, blk: 1, eff: 7 },
+        block:    { sets: 2, blocks: 4, blkS: 5, touchS: 6 },
+        srvFloat: { total: 1, ace: 3, err: 5, ovr: 10, errAce: 5, bp: 2, qual: 2 },
+        srvSpin:  { total: 8, ace: 1, err: 10, ovr: 1, errAce: 1, bp: 3, qual: 1 },
+      },
+      'Kolkata Thunderbolts': {
+        recFloat: { total: 3, pos: 8, err: 2, ovr: 6, eff: 7 },
+        recSpin:  { total: 9, pos: 1, err: 1, ovr: 3, eff: 1 },
+        attRec:   { total: 7, kills: 6, killPct: 7, err: 1, blk: 6, eff: 5 },
+        attTrans: { total: 3, kills: 2, killPct: 5, err: 2, blk: 3, eff: 3 },
+        block:    { sets: 8, blocks: 7, blkS: 7, touchS: 4 },
+        srvFloat: { total: 6, ace: 5, err: 1, ovr: 9, errAce: 1, bp: 5, qual: 1 },
+        srvSpin:  { total: 3, ace: 2, err: 3, ovr: 4, errAce: 1, bp: 1, qual: 2 },
+      },
+      'Mumbai Meteors': {
+        recFloat: { total: 6, pos: 5, err: 6, ovr: 9, eff: 6 },
+        recSpin:  { total: 3, pos: 2, err: 5, ovr: 7, eff: 2 },
+        attRec:   { total: 4, kills: 3, killPct: 6, err: 9, blk: 3, eff: 7 },
+        attTrans: { total: 6, kills: 5, killPct: 4, err: 1, blk: 8, eff: 4 },
+        block:    { sets: 1, blocks: 3, blkS: 4, touchS: 5 },
+        srvFloat: { total: 10, ace: 1, err: 4, ovr: 1, errAce: 2, bp: 6, qual: 3 },
+        srvSpin:  { total: 1, ace: 8, err: 2, ovr: 9, errAce: 3, bp: 6, qual: 4 },
+      },
+      'Bengaluru Torpedoes': {
+        recFloat: { total: 9, pos: 1, err: 1, ovr: 7, eff: 1 },
+        recSpin:  { total: 8, pos: 5, err: 8, ovr: 1, eff: 3 },
+        attRec:   { total: 10, kills: 9, killPct: 5, err: 4, blk: 4, eff: 3 },
+        attTrans: { total: 8, kills: 9, killPct: 7, err: 4, blk: 9, eff: 8 },
+        block:    { sets: 9, blocks: 5, blkS: 1, touchS: 3 },
+        srvFloat: { total: 7, ace: 7, err: 7, ovr: 4, errAce: 6, bp: 1, qual: 9 },
+        srvSpin:  { total: 6, ace: 5, err: 7, ovr: 2, errAce: 6, bp: 7, qual: 8 },
+      },
+    };
+
+    const MATCHUPS = {
+      sf1: { label: 'Semifinal 1', teamA: 'Mumbai Meteors', teamB: 'Bengaluru Torpedoes' },
+      sf2: { label: 'Semifinal 2', teamA: 'Ahmedabad Defenders', teamB: 'Kolkata Thunderbolts' },
+    };
+
+    const KEY_PLAYERS = {
+      'Mumbai Meteors': [
+        { role: 'Outside Hitter / Scorer', name: 'Player 1', statLabel: 'Kills / Att Eff%', statValue: '—' },
+        { role: 'Middle Blocker', name: 'Player 2', statLabel: 'Blocks / Set', statValue: '—' },
+        { role: 'Libero / Reception', name: 'Player 3', statLabel: 'Pos% / Eff%', statValue: '—' },
+      ],
+      'Bengaluru Torpedoes': [
+        { role: 'Outside Hitter / Scorer', name: 'Player 1', statLabel: 'Kills / Att Eff%', statValue: '—' },
+        { role: 'Middle Blocker', name: 'Player 2', statLabel: 'Blocks / Set', statValue: '—' },
+        { role: 'Libero / Reception', name: 'Player 3', statLabel: 'Pos% / Eff%', statValue: '—' },
+      ],
+      'Ahmedabad Defenders': [
+        { role: 'Outside Hitter / Scorer', name: 'Player 1', statLabel: 'Kills / Att Eff%', statValue: '—' },
+        { role: 'Middle Blocker', name: 'Player 2', statLabel: 'Blocks / Set', statValue: '—' },
+        { role: 'Libero / Reception', name: 'Player 3', statLabel: 'Pos% / Eff%', statValue: '—' },
+      ],
+      'Kolkata Thunderbolts': [
+        { role: 'Outside Hitter / Scorer', name: 'Player 1', statLabel: 'Kills / Att Eff%', statValue: '—' },
+        { role: 'Middle Blocker', name: 'Player 2', statLabel: 'Blocks / Set', statValue: '—' },
+        { role: 'Libero / Reception', name: 'Player 3', statLabel: 'Pos% / Eff%', statValue: '—' },
+      ],
+    };
+
+    /**
+     * Comparison card definitions.
+     * lowerBetter: true highlights the smaller number as the edge (e.g., Err%, Blk%, Err/Ace).
+     */
+    const SECTIONS = [
+      {
+        id: 'rec-float',
+        category: 'reception',
+        title: 'Reception — On Float Serves',
+        subtitle: 'Performance against float / jump-float serves',
+        metrics: [
+          { label: 'Positive %', key: ['recFloat', 'pos'], unit: '%', lowerBetter: false },
+          { label: 'Efficiency %', key: ['recFloat', 'eff'], unit: '%', lowerBetter: false },
+          { label: 'Error %', key: ['recFloat', 'err'], unit: '%', lowerBetter: true },
+          { label: 'Overpass %', key: ['recFloat', 'ovr'], unit: '%', lowerBetter: true },
+          { label: 'Total Attempts', key: ['recFloat', 'total'], unit: '', lowerBetter: false, neutral: true },
+        ],
+      },
+      {
+        id: 'rec-spin',
+        category: 'reception',
+        title: 'Reception — On Spin Serves',
+        subtitle: 'Performance against jump-spin serves',
+        metrics: [
+          { label: 'Positive %', key: ['recSpin', 'pos'], unit: '%', lowerBetter: false },
+          { label: 'Efficiency %', key: ['recSpin', 'eff'], unit: '%', lowerBetter: false },
+          { label: 'Error %', key: ['recSpin', 'err'], unit: '%', lowerBetter: true },
+          { label: 'Overpass %', key: ['recSpin', 'ovr'], unit: '%', lowerBetter: true },
+          { label: 'Total Attempts', key: ['recSpin', 'total'], unit: '', lowerBetter: false, neutral: true },
+        ],
+      },
+      {
+        id: 'att-rec',
+        category: 'attack',
+        title: 'Attack — After Reception (Side-Out)',
+        subtitle: 'First-ball attacking percentages and efficiency',
+        metrics: [
+          { label: 'Kill %', key: ['attRec', 'killPct'], unit: '%', lowerBetter: false },
+          { label: 'Efficiency %', key: ['attRec', 'eff'], unit: '%', lowerBetter: false },
+          { label: 'Error %', key: ['attRec', 'err'], unit: '%', lowerBetter: true },
+          { label: 'Blocked %', key: ['attRec', 'blk'], unit: '%', lowerBetter: true },
+          { label: 'Total Kills', key: ['attRec', 'kills'], unit: '', lowerBetter: false, neutral: true },
+        ],
+      },
+      {
+        id: 'att-trans',
+        category: 'attack',
+        title: 'Attack — Transition (Counter-Attack)',
+        subtitle: 'Counter-attack / transition attacking percentages and efficiency',
+        metrics: [
+          { label: 'Kill %', key: ['attTrans', 'killPct'], unit: '%', lowerBetter: false },
+          { label: 'Efficiency %', key: ['attTrans', 'eff'], unit: '%', lowerBetter: false },
+          { label: 'Error %', key: ['attTrans', 'err'], unit: '%', lowerBetter: true },
+          { label: 'Blocked %', key: ['attTrans', 'blk'], unit: '%', lowerBetter: true },
+          { label: 'Total Kills', key: ['attTrans', 'kills'], unit: '', lowerBetter: false, neutral: true },
+        ],
+      },
+      {
+        id: 'block-all',
+        category: 'block',
+        title: 'Block — All Blocks Summary',
+        subtitle: 'Kill blocks (#) and positive/controlled block touches per set',
+        metrics: [
+          { label: 'Blocks / Set', key: ['block', 'blkS'], unit: '', lowerBetter: false },
+          { label: 'Touches / Set', key: ['block', 'touchS'], unit: '', lowerBetter: false },
+          { label: 'Total Blocks', key: ['block', 'blocks'], unit: '', lowerBetter: false, neutral: true },
+          { label: 'Sets Played', key: ['block', 'sets'], unit: '', lowerBetter: false, neutral: true },
+        ],
+      },
+      {
+        id: 'srv-float',
+        category: 'serve',
+        title: 'Serve — Float Serves',
+        subtitle: 'Performance on float / jump-float serves (#=10, /=7, +=4, !=3, -=2, ==0)',
+        metrics: [
+          { label: 'Serve Quality', key: ['srvFloat', 'qual'], unit: '', lowerBetter: false },
+          { label: 'Break Point %', key: ['srvFloat', 'bp'], unit: '%', lowerBetter: false },
+          { label: 'Ace %', key: ['srvFloat', 'ace'], unit: '%', lowerBetter: false },
+          { label: 'Error %', key: ['srvFloat', 'err'], unit: '%', lowerBetter: true },
+          { label: 'Err / Ace Ratio', key: ['srvFloat', 'errAce'], unit: '', lowerBetter: true },
+        ],
+      },
+      {
+        id: 'srv-spin',
+        category: 'serve',
+        title: 'Serve — Spin Serves',
+        subtitle: 'Performance on jump-spin serves (#=10, /=7, +=4, !=3, -=2, ==0)',
+        metrics: [
+          { label: 'Serve Quality', key: ['srvSpin', 'qual'], unit: '', lowerBetter: false },
+          { label: 'Break Point %', key: ['srvSpin', 'bp'], unit: '%', lowerBetter: false },
+          { label: 'Ace %', key: ['srvSpin', 'ace'], unit: '%', lowerBetter: false },
+          { label: 'Error %', key: ['srvSpin', 'err'], unit: '%', lowerBetter: true },
+          { label: 'Err / Ace Ratio', key: ['srvSpin', 'errAce'], unit: '', lowerBetter: true },
+        ],
+      },
+    ];
+
+    let activeMatchup = 'sf1';
+    let activeCategory = 'all';
+
+    function selectMatchup(key) {
+      activeMatchup = key;
+      document.getElementById('tabSF1').classList.toggle('active', key === 'sf1');
+      document.getElementById('tabSF2').classList.toggle('active', key === 'sf2');
+      render();
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach((btn) => {
+        const isAct = btn.dataset.cat === cat;
+        btn.className = isAct
+          ? 'cat-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/15 text-accentCyan border border-cyan-500/30'
+          : 'cat-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-bgCard text-slate-400 border border-slate-800 hover:border-slate-600';
+      });
+      render();
+    }
+
+    function getVal(teamName, keyPath) {
+      return TEAM_STATS[teamName][keyPath[0]][keyPath[1]];
+    }
+
+    function getRank(teamName, keyPath) {
+      return LEAGUE_RANKS[teamName][keyPath[0]][keyPath[1]];
+    }
+
+    function render() {
+      const m = MATCHUPS[activeMatchup];
+      const tA = m.teamA;
+      const tB = m.teamB;
+      const sA = TEAM_STATS[tA];
+      const sB = TEAM_STATS[tB];
+
+      // Count category edges (non-neutral metrics only)
+      let edgeA = 0;
+      let edgeB = 0;
+      SECTIONS.forEach((sec) => {
+        sec.metrics.forEach((met) => {
+          if (met.neutral) return;
+          const vA = getVal(tA, met.key);
+          const vB = getVal(tB, met.key);
+          if (vA === vB) return;
+          const aWins = met.lowerBetter ? vA < vB : vA > vB;
+          if (aWins) edgeA++;
+          else edgeB++;
+        });
+      });
+
+      // Render top matchup banner
+      document.getElementById('matchupBanner').innerHTML = `
+        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+          <div class="flex flex-col items-start">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-accentCyan shadow-[0_0_10px_rgba(0,212,255,0.6)]"></span>
+              <span class="text-sm sm:text-lg font-extrabold text-white">${tA}</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-1">
+              ${edgeA} key edges <span class="text-slate-600">•</span> ${sA.block.sets} sets played
+            </div>
+          </div>
+
+          <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-extrabold text-slate-400 uppercase tracking-wider">
+            VS
+          </div>
+
+          <div class="flex flex-col items-end text-right">
+            <div class="flex items-center gap-2">
+              <span class="text-sm sm:text-lg font-extrabold text-white">${tB}</span>
+              <span class="w-3 h-3 rounded-full bg-accentAmber shadow-[0_0_10px_rgba(245,158,11,0.6)]"></span>
+            </div>
+            <div class="text-xs text-slate-400 mt-1">
+              ${sB.block.sets} sets played <span class="text-slate-600">•</span> ${edgeB} key edges
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Render comparison cards
+      const visibleSections =
+        activeCategory === 'all'
+          ? SECTIONS
+          : SECTIONS.filter((s) => s.category === activeCategory);
+
+      document.getElementById('comparisonContainer').innerHTML = visibleSections
+        .map((sec) => {
+          const rowsHtml = sec.metrics
+            .map((met) => {
+              const vA = getVal(tA, met.key);
+              const vB = getVal(tB, met.key);
+              const rA = getRank(tA, met.key);
+              const rB = getRank(tB, met.key);
+              const total = Math.max(vA + vB, 0.0001);
+              const wA = (vA / total) * 100;
+              const wB = (vB / total) * 100;
+
+              let aEdge = false;
+              let bEdge = false;
+              if (!met.neutral && vA !== vB) {
+                if (met.lowerBetter) {
+                  aEdge = vA < vB;
+                  bEdge = vB < vA;
+                } else {
+                  aEdge = vA > vB;
+                  bEdge = vB > vA;
+                }
+              }
+
+              const fmt = (val) => `${Number.isInteger(val) ? val : val.toFixed(val >= 10 ? 1 : 2)}${met.unit}`;
+              const rankBadge = (r, isEdge, side) => {
+                const isTop3 = r <= 3;
+                const cls = isTop3
+                  ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                  : isEdge
+                    ? side === 'a'
+                      ? 'bg-cyan-500/10 text-accentCyan border-cyan-500/25'
+                      : 'bg-amber-500/10 text-accentAmber border-amber-500/25'
+                    : 'bg-slate-800/80 text-slate-400 border-slate-700/70';
+                return `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border ${cls}">#${r}</span>`;
+              };
+
+              return `
+                <div class="py-2.5">
+                  <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-xs sm:text-sm mb-1.5 tabular-nums">
+                    <div class="flex items-center justify-start gap-2 font-bold ${aEdge ? 'text-accentCyan' : 'text-slate-300'}">
+                      <span>${fmt(vA)}</span>
+                      ${rankBadge(rA, aEdge, 'a')}
+                    </div>
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 text-center">
+                      ${met.label}
+                      ${met.lowerBetter ? '<span class="ml-1 text-[9px] text-slate-500">(lower better)</span>' : ''}
+                    </div>
+                    <div class="flex items-center justify-end gap-2 font-bold ${bEdge ? 'text-accentAmber' : 'text-slate-300'}">
+                      ${rankBadge(rB, bEdge, 'b')}
+                      <span>${fmt(vB)}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 h-2">
+                    <div class="w-1/2 h-full bg-slate-900 rounded-l-full overflow-hidden flex justify-end">
+                      <div
+                        class="bar-fill h-full rounded-l-full ${aEdge ? 'bg-accentCyan' : 'bg-cyan-500/35'}"
+                        style="width: ${Math.max(wA, 6)}%"
+                      ></div>
+                    </div>
+                    <div class="w-1/2 h-full bg-slate-900 rounded-r-full overflow-hidden flex justify-start">
+                      <div
+                        class="bar-fill h-full rounded-r-full ${bEdge ? 'bg-accentAmber' : 'bg-amber-500/35'}"
+                        style="width: ${Math.max(wB, 6)}%"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+
+          return `
+            <section class="bg-bgCard border border-slate-800/80 rounded-2xl p-4 sm:p-5 shadow-lg">
+              <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 pb-3 mb-2 border-b border-slate-800/70">
+                <h2 class="text-sm sm:text-base font-bold text-white">${sec.title}</h2>
+                <p class="text-[11px] text-slate-500">${sec.subtitle}</p>
+              </div>
+              <div class="divide-y divide-slate-800/40">
+                ${rowsHtml}
+              </div>
+            </section>
+          `;
+        })
+        .join('');
+
+      // Render Key Players Comparison
+      const renderPlayerList = (team, isTeamA) => {
+        const players = KEY_PLAYERS[team] || [];
+        const dotCls = isTeamA
+          ? 'bg-accentCyan shadow-[0_0_8px_rgba(0,212,255,0.6)]'
+          : 'bg-accentAmber shadow-[0_0_8px_rgba(245,158,11,0.6)]';
+        const valCls = isTeamA ? 'text-accentCyan' : 'text-accentAmber';
+        return `
+          <div class="bg-slate-900/50 border border-slate-800/80 rounded-xl p-3.5">
+            <div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-800/70">
+              <span class="w-2.5 h-2.5 rounded-full ${dotCls}"></span>
+              <span class="text-xs sm:text-sm font-bold text-white">${team}</span>
+            </div>
+            <div class="space-y-2.5">
+              ${players
+                .map(
+                  (p) => `
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div class="font-semibold text-slate-200">${p.name}</div>
+                    <div class="text-[10px] text-slate-500">${p.role}</div>
+                  </div>
+                  <div class="text-right tabular-nums">
+                    <div class="font-bold ${valCls}">${p.statValue}</div>
+                    <div class="text-[10px] text-slate-500">${p.statLabel}</div>
+                  </div>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        `;
+      };
+
+      document.getElementById('keyPlayersContainer').innerHTML =
+        renderPlayerList(tA, true) + renderPlayerList(tB, false);
+    }
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
